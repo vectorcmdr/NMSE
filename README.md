@@ -173,6 +173,20 @@ NMSE is a Windows app that also runs on Linux/macOS via Wine compatibility layer
 
 ---
 
+## ✔️ Code Signing Policy
+
+Free code signing provided by [SignPath.io](https://about.signpath.io), certificate by [SignPath Foundation](https://signpath.org).
+
+- Authors and committers: [@vectorcmdr](https://github.com/vectorcmdr)
+- Reviewers: [@vectorcmdr](https://github.com/vectorcmdr)
+- Approvers: [@vectorcmdr](https://github.com/vectorcmdr)
+
+Each release signing request is manually approved before the Windows `NMSE.exe` is signed. The signed executable is distributed inside the Windows release ZIP and the Linux/macOS packages.
+
+**Privacy:** NMSE does not transmit save data. The optional update checker contacts the GitHub Releases API to check for a newer version; it does not send save data or account identifiers.
+
+---
+
 ## 📄 License
 
 NMSE is licensed under the **GNU Affero General Public License** - see the [LICENSE][license] file for details.

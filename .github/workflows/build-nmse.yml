@@ -60,6 +60,9 @@ on:
 jobs:
   build-win:
     runs-on: windows-latest
+    outputs:
+      version: ${{ steps.version.outputs.VERSION }}
+      unsigned-artifact-id: ${{ steps.unsigned.outputs.artifact-id }}
 
     steps:
       - name: Checkout repository
@@ -91,28 +94,76 @@ jobs:
 
       # -- Publish artifacts ----------------------------------
 
-      - name: Locate build zip
+      - name: Read version
         if: success()
-        id: find-zip
+        id: version
         shell: pwsh
         run: |
-          $zip = Get-ChildItem -Path Build/bin -Filter "NMSE-*-${{ env.BUILD_CONFIGURATION }}.zip" |
-                 Select-Object -First 1
-          if (-not $zip) { Write-Error "No build zip found in Build/bin/"; exit 1 }
-          "ZIP_PATH=$($zip.FullName)"  >> $env:GITHUB_OUTPUT
-          "ZIP_NAME=$($zip.Name)"      >> $env:GITHUB_OUTPUT
+          $v = Get-Content version.json | ConvertFrom-Json
+          $ver = "$($v.major).$($v.minor).$($v.patch)"
+          "VERSION=$ver" >> $env:GITHUB_OUTPUT
+          Write-Host "Version: $ver"
 
-      - name: Upload build artifact
+      - name: Upload unsigned publish output
         if: success()
+        id: unsigned
+        uses: actions/upload-artifact@bbbca2ddaa5d8feaa63e36b76fdaad77386f024f # v7.0.0
+        with:
+          name: ${{ env.PROJECT_NAME }}-unsigned
+          path: Build/bin/${{ env.BUILD_CONFIGURATION }}/net10.0-windows/win-x64/publish/
+          if-no-files-found: error
+
+  sign-win:
+    runs-on: windows-latest
+    needs: build-win
+    if: github.repository == 'vectorcmdr/NMSE'
+    permissions:
+      contents: read
+      actions: read
+
+    steps:
+      - name: Submit signing request
+        id: sign
+        uses: signpath/github-action-submit-signing-request@f6d04783b4569d051e0c80105fe66e82819d0092 # v3.0
+        with:
+          api-token: ${{ secrets.SIGNPATH_API_TOKEN }}
+          organization-id: ${{ vars.SIGNPATH_ORGANIZATION_ID }}
+          project-slug: NMSE
+          signing-policy-slug: ${{ (github.event_name == 'workflow_dispatch' && inputs.smoke_only == 'true') && 'test-signing' || 'release-signing' }}
+          artifact-configuration-slug: nmse-github
+          github-artifact-id: ${{ needs.build-win.outputs.unsigned-artifact-id }}
+          wait-for-completion: true
+          wait-for-completion-timeout-in-seconds: 3600
+          output-artifact-directory: signed
+          parameters: |
+            version: "${{ needs.build-win.outputs.version }}"
+
+      - name: Verify signed output
+        shell: pwsh
+        run: |
+          if (-not (Test-Path "signed\NMSE.exe")) {
+            Write-Error "SignPath did not produce signed/NMSE.exe"
+            exit 1
+          }
+
+      - name: Repackage signed release
+        shell: pwsh
+        run: |
+          $version = "${{ needs.build-win.outputs.version }}"
+          $output = "NMSE-$version-Release.zip"
+          Compress-Archive -Path "signed\*" -DestinationPath $output -CompressionLevel Optimal
+          Write-Host "Created $output"
+
+      - name: Upload signed release
         uses: actions/upload-artifact@bbbca2ddaa5d8feaa63e36b76fdaad77386f024f # v7.0.0
         with:
           name: ${{ env.PROJECT_NAME }}-build
-          path: ${{ steps.find-zip.outputs.ZIP_PATH }}
-          if-no-files-found: warn
+          path: NMSE-${{ needs.build-win.outputs.version }}-Release.zip
+          if-no-files-found: error
 
   build-linux:
     runs-on: ubuntu-22.04
-    needs: build-win
+    needs: sign-win
     steps:
       - name: Checkout repository
         uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
@@ -129,12 +180,11 @@ jobs:
 
       - name: Install Wine
         run: |
-          sudo dpkg --add-architecture i386
           sudo mkdir -pm755 /etc/apt/keyrings
           wget -O - https://dl.winehq.org/wine-builds/winehq.key | sudo gpg --dearmor -o /etc/apt/keyrings/winehq-archive.key -
           sudo wget -NP /etc/apt/sources.list.d/ https://dl.winehq.org/wine-builds/ubuntu/dists/jammy/winehq-jammy.sources
           sudo apt update
-          sudo apt install --install-recommends winehq-stable -y
+          sudo apt install winehq-stable --no-install-recommends -y
 
       - name: Run build-appimage script
         id: appimage
@@ -158,7 +208,7 @@ jobs:
   # This job is optional (best-effort fallback).
   build-macos:
     runs-on: macos-latest
-    needs: build-win
+    needs: sign-win
     continue-on-error: true
 
     steps:
@@ -244,8 +294,9 @@ jobs:
             $body = (Get-Content "release-notes.md" -Raw).Trim()
           }
 
-          # Append build metadata
-          $meta = "`n`n---`n`n*Automated release **v${ver}** (build #${run}) from ``${sha}``*"
+          # Append build metadata and the required code signing policy link
+          $policy = "*Code signing policy: https://github.com/vectorcmdr/NMSE#code-signing-policy*"
+          $meta = "`n`n---`n`n*Automated release **v${ver}** (build #${run}) from ``${sha}``*`n`n$policy"
           $body = ($body + $meta).Trim()
 
           # Write to a temp file for gh release --notes-file
