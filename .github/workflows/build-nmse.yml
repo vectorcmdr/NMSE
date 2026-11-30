@@ -151,7 +151,11 @@ jobs:
         run: |
           $version = "${{ needs.build-win.outputs.version }}"
           $output = "NMSE-$version-Release.zip"
-          Compress-Archive -Path "signed\*" -DestinationPath $output -CompressionLevel Optimal
+          # Match the existing public release ZIP layout: the publish PDB is a
+          # local debugging artifact and is not part of the distributed release.
+          $items = Get-ChildItem -Path "signed" -Force |
+                   Where-Object { $_.Name -notlike "*.pdb" }
+          Compress-Archive -Path $items.FullName -DestinationPath $output -CompressionLevel Optimal
           Write-Host "Created $output"
 
       - name: Upload signed release
