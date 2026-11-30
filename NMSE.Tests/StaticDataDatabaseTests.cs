@@ -830,6 +830,10 @@ public class StaticDataDatabaseTests
         Directory.CreateDirectory(tmpDir);
         try
         {
+            // RewardDatabase is process-wide static state; isolate this test from
+            // any database loaded by an earlier test in the same run.
+            RewardDatabase.Reset();
+
             // No Rewards.json file in the directory
             bool loaded = RewardDatabase.LoadFromJsonDirectory(tmpDir);
             Assert.False(loaded);
@@ -839,6 +843,7 @@ public class StaticDataDatabaseTests
         }
         finally
         {
+            RewardDatabase.Reset();
             try { Directory.Delete(tmpDir, true); } catch { }
         }
     }
