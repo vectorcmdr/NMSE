@@ -284,6 +284,7 @@ public static class MetaFileWriter
         // Writing a Version higher than the game expects triggers the
         // "Cross-Save Version Incompatible" error on load.
         int metaBaseVersion = info.BaseVersion;
+        int existingGameMode = 0;
         uint[]? existingMeta = ReadSteamMeta(saveFilePath, storageSlot);
         if (existingMeta != null && existingMeta[0] == META_HEADER && existingMeta.Length >= 18)
         {
@@ -291,19 +292,26 @@ public static class MetaFileWriter
             if (existingVersion > 0)
                 metaBaseVersion = existingVersion;
 
+            // Offset 72 packs GameMode in the low 16 bits and Season in the high
+            // 16 bits. Keep the mode so a save whose context omits it cannot zero
+            // the slot mode.
+            if (existingMeta.Length >= 19)
+                existingGameMode = (int)(existingMeta[18] & 0xFFFF);
+
             // Also preserve the slot identifier from the existing meta if present
             // (offset 348 = uint index 87+88 as a ulong)
 
             // Preserve a non-standard difficulty mode tag (e.g. "Abandoned Universe").
             // Alternate modes report DifficultyState.Preset as "Custom" in the save data,
             // so regenerating the meta from the save would otherwise replace the real mode
-            // with "Custom". A deliberate change to a standard preset still wins.
+            // with "Custom". Locked standard modes (Normal/Permadeath) have the same
+            // problem and are preserved when the context mode is unchanged.
             if (existingMeta.Length >= 107)
             {
                 byte[] existingBytes = UIntsToBytes(existingMeta);
                 string existingTag = Encoding.ASCII
                     .GetString(existingBytes, STEAM_META_DIFFICULTY_TAG, 64).TrimEnd('\0');
-                PreserveExistingDifficulty(info, existingMeta[86], existingTag); // offset 344
+                PreserveExistingDifficulty(info, existingGameMode, existingMeta[86], existingTag); // offset 344
             }
         }
         else
@@ -467,6 +475,7 @@ public static class MetaFileWriter
             uint existingFormat = 0;
             uint existingBaseVersion = 0;
             uint existingPreset = 0;
+            int existingGameMode = 0;
             if (File.Exists(metaPath))
             {
                 byte[] existing = File.ReadAllBytes(metaPath);
@@ -474,13 +483,15 @@ public static class MetaFileWriter
                 {
                     existingFormat = BitConverter.ToUInt32(existing, 4);
                     existingBaseVersion = BitConverter.ToUInt32(existing, 20);
+                    if (existing.Length >= 26)
+                        existingGameMode = BitConverter.ToUInt16(existing, 24);
                     if (existing.Length >= SWITCH_META_BEFORE_DIFFICULTY + 4)
                         existingPreset = BitConverter.ToUInt32(existing, SWITCH_META_BEFORE_DIFFICULTY);
                 }
             }
             // Switch manifests carry no difficulty tag string, so a recorded preset other
             // than Custom is treated as an alternate mode and preserved (same rule as Steam).
-            PreserveExistingDifficulty(info, existingPreset, null);
+            PreserveExistingDifficulty(info, existingGameMode, existingPreset, null);
             if (existingFormat == 0 || existingBaseVersion == 0)
             {
                 var sibling = ReadSiblingManifestInfo(Path.GetDirectoryName(metaPath)!);
@@ -596,6 +607,7 @@ public static class MetaFileWriter
             uint existingFormat = 0;
             uint existingBaseVersion = 0;
             uint existingPreset = 0;
+            int existingGameMode = 0;
             string? existingTag = null;
             if (File.Exists(metaPath))
             {
@@ -604,6 +616,8 @@ public static class MetaFileWriter
                 {
                     existingFormat = BitConverter.ToUInt32(existing, 4);
                     existingBaseVersion = BitConverter.ToUInt32(existing, 20);
+                    if (existing.Length >= 26)
+                        existingGameMode = BitConverter.ToUInt16(existing, 24);
                     if (existing.Length >= PS4_META_BEFORE_DIFFICULTY + 4)
                         existingPreset = BitConverter.ToUInt32(existing, PS4_META_BEFORE_DIFFICULTY);
                     if (existingFormat >= META_FORMAT_4
@@ -612,7 +626,7 @@ public static class MetaFileWriter
                             .GetString(existing, PS4_META_BEFORE_DIFFICULTY + 20, 64).TrimEnd('\0');
                 }
             }
-            PreserveExistingDifficulty(info, existingPreset, existingTag);
+            PreserveExistingDifficulty(info, existingGameMode, existingPreset, existingTag);
             if (existingFormat == 0 || existingBaseVersion == 0)
             {
                 var sibling = ReadSiblingManifestInfo(Path.GetDirectoryName(metaPath)!);
@@ -870,18 +884,24 @@ public static class MetaFileWriter
         "Invalid" or "Custom" or "Normal" or "Creative" or "Relaxed" or "Survival" or "Permadeath";
 
     /// <summary>
-    /// Preserves an alternate game mode recorded in an existing meta when the save data
-    /// reports the generic "Custom" preset (e.g. "Abandoned Universe"). Expedition metas
-    /// also retain their non-standard mode tag (e.g. "Community Expedition") because
-    /// expedition save data normally reports a standard difficulty preset. A deliberate
-    /// change to a standard preset still wins for non-expedition saves. Platforms without
-    /// a difficulty tag string (Switch) treat any recorded preset other than Custom as
-    /// an alternate mode.
+    /// Preserves a mode recorded in an existing meta when the save data reports the
+    /// generic "Custom" preset. This covers alternate modes (e.g. "Abandoned Universe")
+    /// and locked standard modes (Normal/Permadeath), whose save data also reports
+    /// Custom. Expedition metas also retain their non-standard mode tag. A deliberate
+    /// mode change still wins when the context GameMode changes. Platforms without a
+    /// difficulty tag string (Switch) treat any recorded preset other than Custom as a
+    /// mode to preserve.
     /// </summary>
-    private static void PreserveExistingDifficulty(SaveMetaInfo info, uint existingPreset, string? existingTag)
+    private static void PreserveExistingDifficulty(SaveMetaInfo info, int existingGameMode,
+        uint existingPreset, string? existingTag)
     {
         if (existingPreset == 0)
             return;
+
+        // If the save has no usable context mode, retain the mode already recorded
+        // in the meta. This keeps old/partial saves from zeroing the slot mode.
+        if (info.GameMode <= 0 && existingGameMode > 0)
+            info.GameMode = existingGameMode;
 
         // Expedition meta carries a mode tag such as "Community Expedition" even
         // though the save data reports a standard difficulty preset (usually Normal).
@@ -901,7 +921,12 @@ public static class MetaFileWriter
         bool existingNonStandard = !string.IsNullOrEmpty(existingTag)
             ? !IsStandardDifficultyPreset(existingTag)
             : existingPreset != 1; // no tag: anything other than Custom is an alternate mode
-        if (!existingNonStandard)
+        bool existingStandard = !string.IsNullOrEmpty(existingTag)
+            ? IsStandardDifficultyPreset(existingTag)
+                && !string.Equals(existingTag, "Custom", StringComparison.Ordinal)
+            : existingPreset != 1;
+        bool modeUnchanged = existingGameMode > 0 && info.GameMode == existingGameMode;
+        if (!existingNonStandard && !(existingStandard && modeUnchanged))
             return;
         info.DifficultyPreset = (int)existingPreset;
         if (!string.IsNullOrEmpty(existingTag))
