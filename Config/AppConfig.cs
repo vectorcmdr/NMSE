@@ -315,37 +315,103 @@ public class AppConfig
 
     /// <summary>Creates the config directory and loads settings from disk if available.</summary>
     /// <remarks>
-    /// The configuration file is stored alongside the application executable so it survives
-    /// application updates (which copy new files but never delete existing ones in the app
-    /// directory). A one-time migration from the old <c>%AppData%\NMSE\NMSE.conf</c> location
-    /// is performed the first time this method runs with the new path.
+    /// On Windows the configuration file is stored alongside the application executable so
+    /// it survives application updates. On Linux, and in the read-only AppImage mount, it
+    /// is stored in the user's config directory instead. <c>NMSE_CONFIG_PATH</c> can override
+    /// the path (the AppImage launcher sets it). A one-time migration from the old
+    /// <c>%AppData%\NMSE\NMSE.conf</c> location is performed when possible.
     /// </remarks>
     public void Initialize()
     {
-        string appDir = AppContext.BaseDirectory;
-        _configPath = Path.Combine(appDir, ConfigFileName);
+        string configPath = ResolveConfigPath();
+        _configPath = configPath;
 
-        // One-time migration: copy the old config from %AppData%\NMSE\ if the new
-        // path does not yet exist but the old one does.
-        if (!File.Exists(_configPath))
+        // One-time migration: copy a legacy config to the resolved location when
+        // the new path does not exist yet.
+        if (!File.Exists(configPath))
+            TryMigrateLegacyConfig();
+
+        EnsureConfigDirectory(configPath);
+
+        if (File.Exists(configPath))
+            Load();
+    }
+
+    /// <summary>
+    /// Resolves the writable config path. AppImage and native Linux runs use the user's
+    /// config directory because the AppImage mount is read-only.
+    /// </summary>
+    private static string ResolveConfigPath()
+    {
+        string? overridePath = Environment.GetEnvironmentVariable("NMSE_CONFIG_PATH");
+        if (!string.IsNullOrWhiteSpace(overridePath))
+        {
+            try { return Path.GetFullPath(overridePath.Trim()); }
+            catch { /* fall through to the default */ }
+        }
+
+        bool isAppImage = !string.IsNullOrEmpty(Environment.GetEnvironmentVariable("NMSE_APPIMAGE"))
+            || !string.IsNullOrEmpty(Environment.GetEnvironmentVariable("APPDIR"));
+        if (isAppImage || !OperatingSystem.IsWindows())
+        {
+            string userConfigRoot = Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData);
+            if (string.IsNullOrWhiteSpace(userConfigRoot))
+            {
+                userConfigRoot = Path.Combine(
+                    Environment.GetFolderPath(Environment.SpecialFolder.UserProfile),
+                    ".config");
+            }
+            return Path.Combine(userConfigRoot, "NMSE", ConfigFileName);
+        }
+
+        return Path.Combine(AppContext.BaseDirectory, ConfigFileName);
+    }
+
+    /// <summary>Copies a legacy config to the resolved location when possible.</summary>
+    private void TryMigrateLegacyConfig()
+    {
+        if (string.IsNullOrEmpty(_configPath)) return;
+        string targetPath = _configPath;
+
+        string appData = Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData);
+        string[] candidates =
+        [
+            Path.Combine(appData, "NMSE", ConfigFileName),
+            Path.Combine(AppContext.BaseDirectory, ConfigFileName),
+        ];
+
+        foreach (string candidate in candidates)
         {
             try
             {
-                string oldConfigDir = Path.Combine(
-                    Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData),
-                    "NMSE");
-                string oldConfigPath = Path.Combine(oldConfigDir, ConfigFileName);
-                if (File.Exists(oldConfigPath))
-                    File.Copy(oldConfigPath, _configPath, overwrite: false);
+                if (string.Equals(candidate, targetPath, PathComparison) ||
+                    !File.Exists(candidate))
+                    continue;
+
+                EnsureConfigDirectory(targetPath);
+                File.Copy(candidate, targetPath, overwrite: false);
+                return;
             }
             catch
             {
                 // Migration is best-effort; start fresh if it fails.
             }
         }
+    }
 
-        if (File.Exists(_configPath))
-            Load();
+    /// <summary>Creates the parent directory of the config file when needed.</summary>
+    private static void EnsureConfigDirectory(string path)
+    {
+        try
+        {
+            string? directory = Path.GetDirectoryName(path);
+            if (!string.IsNullOrEmpty(directory))
+                Directory.CreateDirectory(directory);
+        }
+        catch (Exception ex)
+        {
+            System.Diagnostics.Debug.WriteLine($"Failed to create config directory: {ex.Message}");
+        }
     }
 
     public string? GetProperty(string key) =>
@@ -407,6 +473,7 @@ public class AppConfig
 
         try
         {
+            EnsureConfigDirectory(_configPath);
             var obj = new JsonObject();
             foreach (var kvp in _properties.OrderBy(k => k.Key))
                 obj.Add(kvp.Key, kvp.Value);

@@ -28,6 +28,15 @@ export LD_LIBRARY_PATH="${APPDIR}/wine/lib:${APPDIR}/wine/lib64:${APPDIR}/wine/l
 export WINEPREFIX="$HOME/.nmse-wineprefix"
 export WINEARCH=win64
 
+# NMSE.conf must live outside the read-only AppImage mount. Point the Windows
+# app at the mounted Linux filesystem through Wine's Z: drive.
+NMSE_CONFIG_DIR="${XDG_CONFIG_HOME:-$HOME/.config}/NMSE"
+mkdir -p "$NMSE_CONFIG_DIR"
+if [[ -z "${NMSE_CONFIG_PATH:-}" ]]; then
+    export NMSE_CONFIG_PATH="Z:${NMSE_CONFIG_DIR//\//\\}\NMSE.conf"
+fi
+export NMSE_APPIMAGE=1
+
 # Disable Wine install dialogs for Gecko/Mono (not needed)
 export WINEDLLOVERRIDES="mscoree=d;mshtml=d"
 
