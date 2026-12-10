@@ -2158,6 +2158,7 @@
   "starship.make_primary": "Als primar festlegen",
   "starship.maneuverability": "Manovrierfahigkeit:",
   "starship.max_supported": "Offizielles Max: {0}",
+  "starship.new_ship": "Neues Schiff",
   "starship.name": "Name:",
   "starship.no_empty_slots": "Keine leeren Schiffsslots verfugbar.",
   "starship.no_valid_ship": "Die Importdatei enthalt keinen gultigen 'Ship'-Abschnitt.",

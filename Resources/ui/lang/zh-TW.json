@@ -2158,6 +2158,7 @@
   "starship.make_primary": "設為主要",
   "starship.maneuverability": "操控性:",
   "starship.max_supported": "官方最大: {0}",
+  "starship.new_ship": "新飛船",
   "starship.name": "名稱：",
   "starship.no_empty_slots": "沒有可用的空飛船槽位。",
   "starship.no_valid_ship": "匯入檔案不包含有效的 'Ship' 區段。",

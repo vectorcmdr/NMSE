@@ -2158,6 +2158,7 @@
   "starship.make_primary": "Imposta principale",
   "starship.maneuverability": "Maneuverability:",
   "starship.max_supported": "Max ufficiale: {0}",
+  "starship.new_ship": "Nuova nave",
   "starship.name": "Nome:",
   "starship.no_empty_slots": "Nessuno slot nave vuoto disponibile.",
   "starship.no_valid_ship": "Il file di importazione non contiene una sezione \"Ship\" valida.",

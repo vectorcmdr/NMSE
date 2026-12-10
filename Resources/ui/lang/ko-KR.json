@@ -2158,6 +2158,7 @@
   "starship.make_primary": "기본으로 설정",
   "starship.maneuverability": "기동성:",
   "starship.max_supported": "공식 최대: {0}",
+  "starship.new_ship": "새 우주선",
   "starship.name": "이름:",
   "starship.no_empty_slots": "사용 가능한 빈 우주선 슬롯이 없습니다.",
   "starship.no_valid_ship": "가져오기 파일에 유효한 'Ship' 섹션이 포함되어 있지 않습니다.",

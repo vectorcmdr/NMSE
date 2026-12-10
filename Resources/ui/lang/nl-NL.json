@@ -2158,6 +2158,7 @@
   "starship.make_primary": "Maak primair",
   "starship.maneuverability": "Maneuverability:",
   "starship.max_supported": "Officieel max: {0}",
+  "starship.new_ship": "Nieuw schip",
   "starship.name": "Naam:",
   "starship.no_empty_slots": "Geen lege scheepsslots beschikbaar.",
   "starship.no_valid_ship": "Het importbestand bevat geen geldige \"Ship\"-sectie.",

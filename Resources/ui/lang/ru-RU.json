@@ -2158,6 +2158,7 @@
   "starship.make_primary": "Сделать основным",
   "starship.maneuverability": "Манёвренность:",
   "starship.max_supported": "Официальный макс.: {0}",
+  "starship.new_ship": "Новый корабль",
   "starship.name": "Имя:",
   "starship.no_empty_slots": "Нет свободных слотов для кораблей.",
   "starship.no_valid_ship": "Импортируемый файл не содержит корректной секции «Ship».",

@@ -2158,6 +2158,7 @@
   "starship.make_primary": "Définir comme principal",
   "starship.maneuverability": "Manœuvrabilité :",
   "starship.max_supported": "Max officiel : {0}",
+  "starship.new_ship": "Nouveau vaisseau",
   "starship.name": "Nom :",
   "starship.no_empty_slots": "Aucun emplacement de vaisseau vide disponible.",
   "starship.no_valid_ship": "Le fichier importe ne contient pas de section 'Ship' valide.",

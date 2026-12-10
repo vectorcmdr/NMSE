@@ -2158,6 +2158,7 @@
   "starship.make_primary": "プライマリにする",
   "starship.maneuverability": "操縦性:",
   "starship.max_supported": "公式最大: {0}",
+  "starship.new_ship": "新しい宇宙船",
   "starship.name": "名前:",
   "starship.no_empty_slots": "空きスロットがありません。",
   "starship.no_valid_ship": "インポートファイルに有効な 'Ship' セクションが含まれていません。",
