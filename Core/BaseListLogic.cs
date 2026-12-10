@@ -91,6 +91,22 @@ internal static class BaseListLogic
         }
     }
 
+    /// <summary>Gets the number of objects in a base, or 0 when the value is unavailable.</summary>
+    internal static int GetObjectCount(JsonObject? baseObj)
+    {
+        if (baseObj == null)
+            return 0;
+
+        try
+        {
+            return baseObj.GetArray("Objects")?.Length ?? 0;
+        }
+        catch
+        {
+            return 0;
+        }
+    }
+
     /// <summary>Classifies a base entry, including temporary and legacy types.</summary>
     internal static BaseListKind Classify(JsonObject baseObj)
     {
@@ -174,14 +190,7 @@ internal static class BaseListLogic
                 continue;
 
             int version = GetVersion(baseObj);
-            int objectCount = 0;
-            try
-            {
-                objectCount = baseObj.GetArray("Objects")?.Length ?? 0;
-            }
-            catch
-            {
-            }
+            int objectCount = GetObjectCount(baseObj);
 
             bool nameEditable = kind is BaseListKind.Home or BaseListKind.SpaceStation or BaseListKind.SpaceBase;
             rows.Add(new BaseRow(i, baseObj, name, typeName, kind, version, objectCount, nameEditable));
@@ -299,5 +308,71 @@ internal static class BaseListLogic
 
         for (int i = 0; i < ordered.Count; i++)
             bases.Set(i, ordered[i].Item);
+    }
+
+    /// <summary>
+    /// Sorts every entry in the array by object count, keeping the array length and
+    /// entries intact. Entries with equal counts keep their original order.
+    /// </summary>
+    internal static void SortByObjectCount(JsonArray bases, bool descending)
+    {
+        if (bases.Length < 2)
+            return;
+
+        var indices = new List<int>(bases.Length);
+        for (int i = 0; i < bases.Length; i++)
+            indices.Add(i);
+
+        SortByObjectCount(bases, indices, descending);
+    }
+
+    /// <summary>
+    /// Sorts the eligible entries by object count, leaving every other array slot
+    /// untouched. Entries with equal counts keep their original order.
+    /// </summary>
+    internal static void SortByObjectCount(
+        JsonArray bases,
+        IReadOnlyList<int> eligibleIndices,
+        bool descending)
+    {
+        var slots = new List<int>(eligibleIndices.Count);
+        var seen = new HashSet<int>();
+        foreach (int index in eligibleIndices)
+        {
+            if (index >= 0 && index < bases.Length && seen.Add(index))
+                slots.Add(index);
+        }
+
+        if (slots.Count < 2)
+            return;
+
+        var entries = new List<(object? Item, int Count, int Order)>(slots.Count);
+        for (int i = 0; i < slots.Count; i++)
+        {
+            object? raw = null;
+            try
+            {
+                raw = bases.Get(slots[i]);
+            }
+            catch
+            {
+            }
+
+            int count = raw is JsonObject obj ? GetObjectCount(obj) : 0;
+            entries.Add((raw, count, i));
+        }
+
+        var ordered = descending
+            ? entries
+                .OrderByDescending(e => e.Count)
+                .ThenBy(e => e.Order)
+                .ToList()
+            : entries
+                .OrderBy(e => e.Count)
+                .ThenBy(e => e.Order)
+                .ToList();
+
+        for (int i = 0; i < slots.Count; i++)
+            bases.Set(slots[i], ordered[i].Item);
     }
 }

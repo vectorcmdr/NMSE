@@ -207,6 +207,8 @@ internal class BasesSubPanel : UserControl
     private readonly Button _deleteBaseBtn;
     private readonly Button _sortAlphaAscBtn;
     private readonly Button _sortAlphaDescBtn;
+    private readonly Button _sortObjectsAscBtn;
+    private readonly Button _sortObjectsDescBtn;
     private readonly Button _clearTerrainEditsBtn;
     private readonly Button _clearAllTerrainEditsBtn;
     private readonly Button _clearAllTerrainExceptBasesBtn;
@@ -518,6 +520,22 @@ internal class BasesSubPanel : UserControl
             Enabled = false
         };
         _sortAlphaDescBtn.Click += OnSortAlphaDesc;
+        _sortObjectsAscBtn = new Button
+        {
+            Text = GetSortObjectsText(ascending: true),
+            AutoSize = true,
+            AutoSizeMode = AutoSizeMode.GrowAndShrink,
+            Enabled = false
+        };
+        _sortObjectsAscBtn.Click += OnSortObjectsAsc;
+        _sortObjectsDescBtn = new Button
+        {
+            Text = GetSortObjectsText(ascending: false),
+            AutoSize = true,
+            AutoSizeMode = AutoSizeMode.GrowAndShrink,
+            Enabled = false
+        };
+        _sortObjectsDescBtn.Click += OnSortObjectsDesc;
         arrowPanel.Controls.Add(_moveOrderLabel);
         arrowPanel.Controls.Add(_toTopBtn);
         arrowPanel.Controls.Add(_moveUpBtn);
@@ -525,6 +543,8 @@ internal class BasesSubPanel : UserControl
         arrowPanel.Controls.Add(_toBottomBtn);
         arrowPanel.Controls.Add(_sortAlphaAscBtn);
         arrowPanel.Controls.Add(_sortAlphaDescBtn);
+        arrowPanel.Controls.Add(_sortObjectsAscBtn);
+        arrowPanel.Controls.Add(_sortObjectsDescBtn);
         leftLayout.Controls.Add(arrowPanel, 1, 3);
 
         _baseListHint = new Label
@@ -791,6 +811,8 @@ internal class BasesSubPanel : UserControl
         _deleteBaseBtn.Enabled = false;
         _sortAlphaAscBtn.Enabled = false;
         _sortAlphaDescBtn.Enabled = false;
+        _sortObjectsAscBtn.Enabled = false;
+        _sortObjectsDescBtn.Enabled = false;
         _clearTerrainEditsBtn.Enabled = false;
         _clearAllTerrainEditsBtn.Enabled = false;
         _clearAllTerrainExceptBasesBtn.Enabled = false;
@@ -2460,6 +2482,8 @@ internal class BasesSubPanel : UserControl
         _deleteBaseBtn.Text = UiStrings.Get("base.delete_base");
         _sortAlphaAscBtn.Text = UiStrings.Get("base.sort_az");
         _sortAlphaDescBtn.Text = UiStrings.Get("base.sort_za");
+        _sortObjectsAscBtn.Text = GetSortObjectsText(ascending: true);
+        _sortObjectsDescBtn.Text = GetSortObjectsText(ascending: false);
         _clearTerrainEditsBtn.Text = UiStrings.Get("base.clear_terrain");
         _clearAllTerrainEditsBtn.Text = UiStrings.Get("base.clear_all_terrain");
         _clearAllTerrainExceptBasesBtn.Text = UiStrings.Get("base.clear_all_terrain_except_bases");
@@ -2612,6 +2636,32 @@ internal class BasesSubPanel : UserControl
     {
         if (_playerState == null) return;
         SortAlphaList(false);
+    }
+
+    private void OnSortObjectsAsc(object? sender, EventArgs e)
+    {
+        if (_playerState == null) return;
+        SortObjectsList(true);
+    }
+
+    private void OnSortObjectsDesc(object? sender, EventArgs e)
+    {
+        if (_playerState == null) return;
+        SortObjectsList(false);
+    }
+
+    private static string GetSortObjectsText(bool ascending) =>
+        UiStrings.Get("base.col_objects") + (ascending ? " \u25B2" : " \u25BC");
+
+    private void SortObjectsList(bool ascending)
+    {
+        var bases = _playerState?.GetArray("PersistentPlayerBases");
+        if (bases == null || bases.Length < 2) return;
+
+        var keepSelected = SelectedBases.Select(x => x.Data).ToHashSet();
+        BaseListLogic.SortByObjectCount(bases, descending: !ascending);
+        RebuildBaseRows(selectData: keepSelected);
+        DataModified?.Invoke(this, EventArgs.Empty);
     }
 
     private void SortAlphaList(bool ascending)
@@ -3018,6 +3068,8 @@ internal class BasesSubPanel : UserControl
         _toBottomBtn.Enabled = has && bases != null && max < bases.Length - 1;
         _sortAlphaAscBtn.Enabled = _baseInfoItems.Count >= 2;
         _sortAlphaDescBtn.Enabled = _baseInfoItems.Count >= 2;
+        _sortObjectsAscBtn.Enabled = _baseInfoItems.Count >= 2;
+        _sortObjectsDescBtn.Enabled = _baseInfoItems.Count >= 2;
         _deleteBaseBtn.Enabled = has;
     }
 

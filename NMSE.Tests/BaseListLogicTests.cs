@@ -194,6 +194,51 @@ public class BaseListLogicTests
         Assert.Equal(new[] { "Zed", "Alpha", "" }, Names(bases));
     }
 
+    [Fact]
+    public void SortByObjectCount_OrdersAscendingAndKeepsTiesStable()
+    {
+        var state = MakePlayerState(
+            MakeBase("HomePlanetBase", 8, "Large", 20),
+            MakeBase("HomePlanetBase", 8, "Small", 2),
+            MakeBase("HomePlanetBase", 8, "Medium", 7),
+            MakeBase("HomePlanetBase", 8, "Small Two", 2));
+        var bases = state.GetArray("PersistentPlayerBases")!;
+
+        BaseListLogic.SortByObjectCount(bases, descending: false);
+
+        Assert.Equal(new[] { "Small", "Small Two", "Medium", "Large" }, Names(bases));
+    }
+
+    [Fact]
+    public void SortByObjectCount_OrdersDescendingAndKeepsTiesStable()
+    {
+        var state = MakePlayerState(
+            MakeBase("HomePlanetBase", 8, "Large", 20),
+            MakeBase("HomePlanetBase", 8, "Small", 2),
+            MakeBase("HomePlanetBase", 8, "Medium", 7),
+            MakeBase("HomePlanetBase", 8, "Large Two", 20));
+        var bases = state.GetArray("PersistentPlayerBases")!;
+
+        BaseListLogic.SortByObjectCount(bases, descending: true);
+
+        Assert.Equal(new[] { "Large", "Large Two", "Medium", "Small" }, Names(bases));
+    }
+
+    [Fact]
+    public void SortByObjectCount_OnlySortsEligibleIndices()
+    {
+        var state = MakePlayerState(
+            MakeBase("HomePlanetBase", 8, "A", 5),
+            MakeBase("HomePlanetBase", 8, "Hidden", 1),
+            MakeBase("HomePlanetBase", 8, "C", 3),
+            MakeBase("HomePlanetBase", 8, "Hidden Two", 2));
+        var bases = state.GetArray("PersistentPlayerBases")!;
+
+        BaseListLogic.SortByObjectCount(bases, new[] { 0, 2 }, descending: false);
+
+        Assert.Equal(new[] { "C", "Hidden", "A", "Hidden Two" }, Names(bases));
+    }
+
     private static string[] Names(JsonArray bases)
     {
         var names = new string[bases.Length];
