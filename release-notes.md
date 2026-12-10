@@ -1,6 +1,35 @@
-## NMSE - No Man's Save Editor v1.5.12
+## NMSE - No Man's Save Editor v1.7.3
 
 ### Changelog
+
+Holiday season! Enjoy the expedition re-runs everyone! 🎄
+
+#### Features:
+
+- Add ability to sort bases in the list by object count.
+- Add ability to fill an empty Starship slot with a new template/sacrificial ship from the editor.
+- Additional location corrections from native speakers.
+- Improved some startup and splash settings for AppImage support.
+- Improvements to Catalogue/Account unlock management.
+
+#### Bug Fixes:
+
+- Fix for filtering of some Tech items.
+- Fix for Dark theme milestone panel display.
+- Some additional DPI / scaling support added.
+- Fix for base terrain export validation.
+- Fix for edge case ship import issue.
+- Fix for Expedition tag in metadata under some conditions.
+- Fix for numeric validation for some input fields.
+- Fix for mode changes in metadata under some conditions.
+- AppImage config support improvements.
+
+<br />
+
+<details>
+<summary>Previous Changelogs</summary>
+
+### Changelog v1.5.12
 
 Forsaken update? Happy spooky season! 🎃🦇
 
@@ -21,9 +50,6 @@ Forsaken update? Happy spooky season! 🎃🦇
 - Fixes for Catalogue Wonders. (per Issue #137)
 
 <br />
-
-<details>
-<summary>Previous Changelogs</summary>
 
 ### Changelog v1.4.29
 
