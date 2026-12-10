@@ -1,0 +1,246 @@
+{
+	"Name": "",
+	"Resource": {
+		"Filename": "MODELS/COMMON/SPACECRAFT/SHUTTLE/SHUTTLE_PROC.SCENE.MBIN",
+		"Seed": [
+			true,
+			"0x7AAE1146DD0EADCD"
+		],
+		"ProceduralTexture": {
+			"Samplers": []
+		},
+		"AltId": ""
+	},
+	"Inventory": {
+		"Slots": [],
+		"ValidSlotIndices": [
+			{ "X": 1, "Y": 0 },
+			{ "X": 2, "Y": 0 },
+			{ "X": 3, "Y": 0 },
+			{ "X": 4, "Y": 0 },
+			{ "X": 5, "Y": 0 },
+			{ "X": 6, "Y": 0 },
+			{ "X": 1, "Y": 1 },
+			{ "X": 2, "Y": 1 },
+			{ "X": 3, "Y": 1 },
+			{ "X": 4, "Y": 1 },
+			{ "X": 5, "Y": 1 },
+			{ "X": 1, "Y": 2 },
+			{ "X": 4, "Y": 2 },
+			{ "X": 5, "Y": 2 },
+			{ "X": 6, "Y": 2 },
+			{ "X": 1, "Y": 3 },
+			{ "X": 2, "Y": 3 },
+			{ "X": 3, "Y": 3 },
+			{ "X": 5, "Y": 3 },
+			{ "X": 6, "Y": 3 },
+			{ "X": 1, "Y": 4 },
+			{ "X": 2, "Y": 4 },
+			{ "X": 4, "Y": 4 },
+			{ "X": 5, "Y": 4 },
+			{ "X": 6, "Y": 4 }
+		],
+		"Class": {
+			"InventoryClass": "C"
+		},
+		"StackSizeGroup": {
+			"InventoryStackSizeGroup": "Ship"
+		},
+		"BaseStatValues": [
+			{ "BaseStatID": "^SHIP_DAMAGE", "Value": 0.0 },
+			{ "BaseStatID": "^SHIP_SHIELD", "Value": 0.0 },
+			{ "BaseStatID": "^SHIP_HYPERDRIVE", "Value": 0.0 },
+			{ "BaseStatID": "^SHIP_AGILE", "Value": 0.0 }
+		],
+		"SpecialSlots": [],
+		"Width": 7,
+		"Height": 5,
+		"IsCool": false,
+		"Name": "",
+		"Version": 1,
+		"NumSlotsFromTech": 0
+	},
+	"Inventory_Cargo": {
+		"Slots": [],
+		"ValidSlotIndices": [],
+		"Class": {
+			"InventoryClass": "C"
+		},
+		"StackSizeGroup": {
+			"InventoryStackSizeGroup": "ShipCargo"
+		},
+		"BaseStatValues": [
+			{ "BaseStatID": "^SHIP_DAMAGE", "Value": 0.0 },
+			{ "BaseStatID": "^SHIP_SHIELD", "Value": 0.0 },
+			{ "BaseStatID": "^SHIP_HYPERDRIVE", "Value": 0.0 },
+			{ "BaseStatID": "^SHIP_AGILE", "Value": 0.0 }
+		],
+		"SpecialSlots": [],
+		"Width": 7,
+		"Height": 5,
+		"IsCool": false,
+		"Name": "",
+		"Version": 1,
+		"NumSlotsFromTech": 0
+	},
+	"Inventory_TechOnly": {
+		"Slots": [
+			{
+				"Type": {
+					"InventoryType": "Technology"
+				},
+				"Id": "^SHIPJUMP1",
+				"Amount": 200,
+				"MaxAmount": 200,
+				"DamageFactor": 0.0,
+				"FullyInstalled": true,
+				"AddedAutomatically": false,
+				"Index": {
+					"X": 4,
+					"Y": 0
+				}
+			},
+			{
+				"Type": {
+					"InventoryType": "Technology"
+				},
+				"Id": "^LAUNCHER",
+				"Amount": 200,
+				"MaxAmount": 200,
+				"DamageFactor": 0.0,
+				"FullyInstalled": true,
+				"AddedAutomatically": false,
+				"Index": {
+					"X": 5,
+					"Y": 0
+				}
+			},
+			{
+				"Type": {
+					"InventoryType": "Technology"
+				},
+				"Id": "^HYPERDRIVE",
+				"Amount": 0,
+				"MaxAmount": 120,
+				"DamageFactor": 0.0,
+				"FullyInstalled": true,
+				"AddedAutomatically": false,
+				"Index": {
+					"X": 1,
+					"Y": 1
+				}
+			},
+			{
+				"Type": {
+					"InventoryType": "Technology"
+				},
+				"Id": "^SHIPSHIELD",
+				"Amount": 200,
+				"MaxAmount": 200,
+				"DamageFactor": 0.0,
+				"FullyInstalled": true,
+				"AddedAutomatically": false,
+				"Index": {
+					"X": 2,
+					"Y": 1
+				}
+			},
+			{
+				"Type": {
+					"InventoryType": "Technology"
+				},
+				"Id": "^SHIPGUN1",
+				"Amount": -1,
+				"MaxAmount": 100,
+				"DamageFactor": 0.0,
+				"FullyInstalled": true,
+				"AddedAutomatically": false,
+				"Index": {
+					"X": 3,
+					"Y": 1
+				}
+			},
+			{
+				"Type": {
+					"InventoryType": "Technology"
+				},
+				"Id": "^UP_S_SHL0#19373",
+				"Amount": -1,
+				"MaxAmount": 100,
+				"DamageFactor": 0.0,
+				"FullyInstalled": true,
+				"AddedAutomatically": false,
+				"Index": {
+					"X": 4,
+					"Y": 1
+				}
+			}
+		],
+		"ValidSlotIndices": [
+			{ "X": 4, "Y": 0 },
+			{ "X": 5, "Y": 0 },
+			{ "X": 1, "Y": 1 },
+			{ "X": 2, "Y": 1 },
+			{ "X": 3, "Y": 1 },
+			{ "X": 4, "Y": 1 },
+			{ "X": 5, "Y": 1 },
+			{ "X": 6, "Y": 1 },
+			{ "X": 2, "Y": 2 },
+			{ "X": 3, "Y": 2 },
+			{ "X": 4, "Y": 2 },
+			{ "X": 5, "Y": 2 },
+			{ "X": 6, "Y": 2 }
+		],
+		"Class": {
+			"InventoryClass": "C"
+		},
+		"StackSizeGroup": {
+			"InventoryStackSizeGroup": "Default"
+		},
+		"BaseStatValues": [
+			{ "BaseStatID": "^SHIP_DAMAGE", "Value": 0.0 },
+			{ "BaseStatID": "^SHIP_SHIELD", "Value": 0.0 },
+			{ "BaseStatID": "^SHIP_HYPERDRIVE", "Value": 0.0 },
+			{ "BaseStatID": "^SHIP_AGILE", "Value": 0.0 }
+		],
+		"SpecialSlots": [
+			{
+				"Type": {
+					"InventorySpecialSlotType": "TechBonus"
+				},
+				"Index": {
+					"X": 8,
+					"Y": 0
+				}
+			}
+		],
+		"Width": 7,
+		"Height": 3,
+		"IsCool": false,
+		"Name": "",
+		"Version": 1,
+		"NumSlotsFromTech": 0
+	},
+	"InventoryLayout": {
+		"Slots": 10,
+		"Seed": [
+			true,
+			"0x1"
+		],
+		"Level": 1
+	},
+	"Location": 0,
+	"Position": [
+		0.0,
+		0.0,
+		0.0,
+		-1.0
+	],
+	"Direction": [
+		0.0,
+		0.0,
+		0.0,
+		-1.0
+	],
+	"VehicleCargo": []
+}

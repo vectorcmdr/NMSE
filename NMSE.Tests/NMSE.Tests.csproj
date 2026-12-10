@@ -81,6 +81,7 @@
   <!-- Core Logic classes (pure data logic, no WinForms dependency) -->
   <ItemGroup>
     <Compile Include="..\Core\StarshipLogic.cs" Link="Core\StarshipLogic.cs" />
+    <Compile Include="..\Core\DefaultShipTemplate.cs" Link="Core\DefaultShipTemplate.cs" />
     <Compile Include="..\Core\MainStatsLogic.cs" Link="Core\MainStatsLogic.cs" />
     <Compile Include="..\Core\ExportConfig.cs" Link="Core\ExportConfig.cs" />
     <Compile Include="..\Core\MultitoolLogic.cs" Link="Core\MultitoolLogic.cs" />
@@ -154,6 +155,8 @@
   </ItemGroup>
 
   <ItemGroup>
+    <EmbeddedResource Include="..\Resources\json\DefaultShipTemplate.json"
+                      Link="Resources\json\DefaultShipTemplate.json" />
     <None Update="TestData\MilestoneCatalogExpected.json">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </None>

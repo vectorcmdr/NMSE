@@ -1142,4 +1142,34 @@ public class StarshipLogicTests
         Assert.True(StarshipLogic.GetShipUsesLegacyColours(playerState, 1));
         Assert.Equal("Legacy Fighter", ships.GetObject(1).GetString("Name"));
     }
+
+    [Fact]
+    public void AddDefaultShip_FillsEmptySlotWithEditableTemplate()
+    {
+        var ships = new JsonArray();
+        ships.Add(JsonObject.Parse("""
+        {
+            "Name": "",
+            "Resource": { "Filename": "", "Seed": [false, "0x0"] },
+            "Inventory": { "Class": { "InventoryClass": "C" } }
+        }
+        """));
+
+        var legacyColours = new JsonArray();
+        legacyColours.Add(true);
+
+        var playerState = new JsonObject();
+        playerState.Set("ShipOwnership", ships);
+        playerState.Set("ShipUsesLegacyColours", legacyColours);
+
+        var ship = StarshipLogic.AddDefaultShip(ships, 0, playerState);
+
+        Assert.Equal("", ship.GetString("Name"));
+        Assert.False(string.IsNullOrEmpty(ship.GetObject("Resource")?.GetString("Filename")));
+        Assert.True(ship.GetObject("Resource")?.GetArray("Seed")?.GetBool(0));
+        Assert.NotNull(ship.GetObject("Inventory"));
+        Assert.NotNull(ship.GetObject("Inventory_TechOnly"));
+        Assert.Equal(1, StarshipLogic.CountValidShips(ships));
+        Assert.False(legacyColours.GetBool(0));
+    }
 }

@@ -397,6 +397,15 @@ partial class StarshipPanel
             MinimumSize = new Size(75, 0)
         };
         _importBtn.Click += OnImportShip;
+        _newShipBtn = new Button
+        {
+            Text = "New Ship",
+            AutoSize = true,
+            AutoSizeMode = AutoSizeMode.GrowAndShrink,
+            MinimumSize = new Size(75, 0),
+            Enabled = false
+        };
+        _newShipBtn.Click += OnAddDefaultShip;
         _makePrimaryBtn = new Button
         {
             Text = "Make Primary",
@@ -417,6 +426,7 @@ partial class StarshipPanel
         buttonPanel.Controls.Add(_deleteBtn);
         buttonPanel.Controls.Add(_exportBtn);
         buttonPanel.Controls.Add(_importBtn);
+        buttonPanel.Controls.Add(_newShipBtn);
         buttonPanel.Controls.Add(_makePrimaryBtn);
         buttonPanel.Controls.Add(_corvetteWarningLabel);
         detailsStatsLayout.Controls.Add(buttonPanel, 0, 1);
@@ -605,6 +615,7 @@ partial class StarshipPanel
     private Button _deleteBtn = null!;
     private Button _exportBtn = null!;
     private Button _importBtn = null!;
+    private Button _newShipBtn = null!;
     private Button _makePrimaryBtn = null!;
     private Button _archiveMoveBtn = null!;
     private Button _archiveImportBtn = null!;

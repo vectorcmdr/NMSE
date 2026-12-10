@@ -221,6 +221,7 @@ public partial class StarshipPanel : UserControl
         _deleteBtn.Text = UiStrings.Get("starship.delete");
         _exportBtn.Text = UiStrings.Get("starship.export");
         _importBtn.Text = UiStrings.Get("starship.import");
+        _newShipBtn.Text = UiStrings.Get("starship.new_ship");
         _makePrimaryBtn.Text = UiStrings.Get("starship.make_primary");
         _archiveMoveBtn.Text = UiStrings.Get("starship.archive_move_btn");
         _archiveImportBtn.Text = UiStrings.Get("starship.archive_import_btn");
@@ -290,6 +291,7 @@ public partial class StarshipPanel : UserControl
         {
             _saveData = saveData;
             _currentShipIndex = -1;
+            _shipOwnership = null;
             _shipType.Items.Clear();
             _shipType.Items.AddRange(StarshipLogic.GetShipTypeItems());
 
@@ -339,7 +341,15 @@ public partial class StarshipPanel : UserControl
             _shipType.EndUpdate();
             _shipSelector.EndUpdate();
             ResumeLayout(true);
+            UpdateNewShipButtonState();
         }
+    }
+
+    /// <summary>Enables the new-ship button only while an empty ship slot exists.</summary>
+    private void UpdateNewShipButtonState()
+    {
+        _newShipBtn.Enabled = _shipOwnership != null
+            && StarshipLogic.FindEmptySlot(_shipOwnership) >= 0;
     }
 
     /// <summary>
@@ -842,8 +852,66 @@ public partial class StarshipPanel : UserControl
 
             if (_shipSelector.Items.Count > 0)
                 _shipSelector.SelectedIndex = Math.Min(selIdx, _shipSelector.Items.Count - 1);
+
+            UpdateNewShipButtonState();
         }
         catch { }
+    }
+
+    private void OnAddDefaultShip(object? sender, EventArgs e)
+    {
+        try
+        {
+            if (_shipOwnership == null || _playerState == null) return;
+
+            SyncCurrentShipToModel();
+
+            int slotIndex = StarshipLogic.FindEmptySlot(_shipOwnership);
+            if (slotIndex < 0)
+            {
+                MessageBox.Show(this,
+                    UiStrings.Get("starship.no_empty_slots"),
+                    UiStrings.Get("starship.new_ship"),
+                    MessageBoxButtons.OK, MessageBoxIcon.Information);
+                return;
+            }
+
+            bool hadValidShip = StarshipLogic.CountValidShips(_shipOwnership) > 0;
+            StarshipLogic.AddDefaultShip(_shipOwnership, slotIndex, _playerState);
+            if (!hadValidShip)
+            {
+                _primaryShipIndex = slotIndex;
+                RawNumberGuard.SetInt(_playerState, "PrimaryShip", _primaryShipIndex);
+            }
+
+            _primaryShipLabel.Text = UiStrings.Format("starship.primary_label",
+                StarshipLogic.GetPrimaryShipName(_shipOwnership, _primaryShipIndex));
+
+            _shipSelector.Items.Clear();
+            var shipList = StarshipLogic.BuildShipList(_shipOwnership);
+            foreach (var shipItem in shipList)
+                _shipSelector.Items.Add(shipItem);
+
+            for (int i = 0; i < _shipSelector.Items.Count; i++)
+            {
+                if (((StarshipLogic.ShipListItem)_shipSelector.Items[i]!).DataIndex == slotIndex)
+                {
+                    _shipSelector.SelectedIndex = i;
+                    break;
+                }
+            }
+
+            DataModified?.Invoke(this, EventArgs.Empty);
+        }
+        catch (Exception ex)
+        {
+            MessageBox.Show(this, ex.Message, UiStrings.Get("common.error"),
+                MessageBoxButtons.OK, MessageBoxIcon.Error);
+        }
+        finally
+        {
+            UpdateNewShipButtonState();
+        }
     }
 
     private void OnMoveShipToArchive(object? sender, EventArgs e)
@@ -938,6 +1006,7 @@ public partial class StarshipPanel : UserControl
             if (_shipSelector.Items.Count > 0)
                 _shipSelector.SelectedIndex = Math.Clamp(selIdx, 0, _shipSelector.Items.Count - 1);
 
+            UpdateNewShipButtonState();
             DataModified?.Invoke(this, EventArgs.Empty);
         }
         catch (Exception ex)
@@ -1019,6 +1088,7 @@ public partial class StarshipPanel : UserControl
                 }
             }
 
+            UpdateNewShipButtonState();
             DataModified?.Invoke(this, EventArgs.Empty);
         }
         catch (Exception ex)
@@ -1416,6 +1486,7 @@ public partial class StarshipPanel : UserControl
                 _suppressDetailCommit = false;
             }
 
+            UpdateNewShipButtonState();
             DataModified?.Invoke(this, EventArgs.Empty);
         }
         catch (Exception ex)

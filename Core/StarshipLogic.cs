@@ -698,6 +698,34 @@ internal static class StarshipLogic
     }
 
     /// <summary>
+    /// Creates the default template ship in the given empty slot and resets that
+    /// slot's customisation data.
+    /// </summary>
+    /// <param name="shipOwnership">The <c>ShipOwnership</c> array.</param>
+    /// <param name="slotIndex">The zero-based index of an empty ship slot.</param>
+    /// <param name="playerState">Player state used to reset customisation, or null.</param>
+    /// <returns>The newly created ship object.</returns>
+    internal static JsonObject AddDefaultShip(
+        JsonArray shipOwnership,
+        int slotIndex,
+        JsonObject? playerState = null)
+    {
+        if (slotIndex < 0 || slotIndex >= shipOwnership.Length)
+            throw new ArgumentOutOfRangeException(nameof(slotIndex));
+
+        var ship = DefaultShipTemplate.Create();
+        shipOwnership.Set(slotIndex, ship);
+
+        if (playerState != null)
+        {
+            ResetShipCustomisation(playerState.GetArray("CharacterCustomisationData"), slotIndex);
+            SetShipUsesLegacyColours(playerState, slotIndex, false);
+        }
+
+        return ship;
+    }
+
+    /// <summary>
     /// Returns the array index of the first valid (non-invalidated) ship, or -1 if none.
     /// </summary>
     internal static int FindFirstValidShipIndex(JsonArray shipOwnership)
