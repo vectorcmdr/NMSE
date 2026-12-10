@@ -6,23 +6,23 @@ Holiday season! Enjoy the expedition re-runs everyone! 🎄
 
 #### Features:
 
-- Add ability to sort bases in the list by object count.
-- Add ability to fill an empty Starship slot with a new template/sacrificial ship from the editor.
-- Additional location corrections from native speakers.
+- Add ability to sort bases in the list by object count (per FR #165).
+- Add ability to fill an empty Starship slot with a new template/sacrificial ship from the editor (per FR #166).
+- Additional location corrections from native speakers (per FR #152).
 - Improved some startup and splash settings for AppImage support.
-- Improvements to Catalogue/Account unlock management.
+- Improvements to Catalogue/Account unlock management (per Discord).
 
 #### Bug Fixes:
 
-- Fix for filtering of some Tech items.
-- Fix for Dark theme milestone panel display.
+- Fix for filtering of some Tech items (per Issue #144).
+- Fix for Dark theme milestone panel display (per Issue #154).
 - Some additional DPI / scaling support added.
-- Fix for base terrain export validation.
-- Fix for edge case ship import issue.
-- Fix for Expedition tag in metadata under some conditions.
-- Fix for numeric validation for some input fields.
-- Fix for mode changes in metadata under some conditions.
-- AppImage config support improvements.
+- Fix for base terrain export validation (per Issue #155).
+- Fix for edge case ship import issue (per Discord).
+- Fix for Expedition tag in metadata under some conditions (per Issue #162).
+- Fix for numeric validation for some input fields (per Issue #162).
+- Fix for mode changes in metadata under some conditions (per Issue #162).
+- AppImage config support improvements (per Issue #164).
 
 <br />
 
