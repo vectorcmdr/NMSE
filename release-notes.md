@@ -1,4 +1,4 @@
-## NMSE - No Man's Save Editor v1.7.3
+## NMSE - No Man's Save Editor v1.7.4
 
 ### Changelog
 
