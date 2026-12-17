@@ -49,7 +49,7 @@ internal static class HotActionsLogic
     /// <summary>Context names used by the export format, in save order.</summary>
     internal static readonly string[] ContextNames = ["OnFoot", "InShip", "InExocraft"];
 
-    /// <summary>All usable quick menu actions (0..55; Invalid and NumTypes are excluded).</summary>
+    /// <summary>All usable quick menu actions (0..63; Invalid and NumTypes are excluded).</summary>
     internal static readonly IReadOnlyList<HotActionInfo> Actions =
     [
         new(0, "None", "", HotActionParameterKind.None),
@@ -57,57 +57,65 @@ internal static class HotActionsLogic
         new(2, "DismissFreighter", "", HotActionParameterKind.None),
         new(3, "SummonNexus", "", HotActionParameterKind.None),
         new(4, "CallShip", "", HotActionParameterKind.Index),
-        new(5, "CallSquadron", "UI_SUMMON_SQUADRON", HotActionParameterKind.None),
-        new(6, "SummonVehicleSubMenu", "", HotActionParameterKind.None),
-        new(7, "SummonBuggy", "UI_SUMMON_BUGGY", HotActionParameterKind.None),
-        new(8, "SummonBike", "UI_SUMMON_BIKE", HotActionParameterKind.None),
-        new(9, "SummonTruck", "UI_SUMMON_TRUCK", HotActionParameterKind.None),
-        new(10, "SummonWheeledBike", "UI_SUMMON_WHEELEDBIKE", HotActionParameterKind.None),
-        new(11, "SummonHovercraft", "UI_SUMMON_HOVERSHIP", HotActionParameterKind.None),
-        new(12, "SummonSubmarine", "UI_SUMMON_SUBMARINE", HotActionParameterKind.None),
-        new(13, "SummonMech", "UI_SUMMON_MECH", HotActionParameterKind.None),
-        new(14, "VehicleAIToggle", "", HotActionParameterKind.None),
-        new(15, "VehicleScan", "", HotActionParameterKind.None),
-        new(16, "VehicleScanSelect", "", HotActionParameterKind.None),
-        new(17, "VehicleRestartRace", "", HotActionParameterKind.None),
-        new(18, "Torch", "", HotActionParameterKind.None),
-        new(19, "GalaxyMap", "", HotActionParameterKind.None),
-        new(20, "PhotoMode", "QUICK_MENU_PHOTO_MODE", HotActionParameterKind.None),
-        new(21, "ChargeMenu", "", HotActionParameterKind.InventoryItem),
-        new(22, "Charge", "", HotActionParameterKind.InventoryItem),
-        new(23, "ChargeSubMenu", "QUICK_MENU_CHARGE_MENU", HotActionParameterKind.None),
-        new(24, "Repair", "", HotActionParameterKind.InventoryItem),
-        new(25, "BuildMenu", "", HotActionParameterKind.None),
-        new(26, "CommunicatorReceive", "", HotActionParameterKind.None),
-        new(27, "CommunicatorInitiate", "", HotActionParameterKind.None),
-        new(28, "ThirdPersonCharacter", "", HotActionParameterKind.None),
-        new(29, "ThirdPersonShip", "", HotActionParameterKind.None),
-        new(30, "ThirdPersonVehicle", "", HotActionParameterKind.None),
-        new(31, "EconomyScan", "TRIGGER_ECON_SCANNER", HotActionParameterKind.None),
-        new(32, "EmoteMenu", "QUICK_MENU_EMOTE_MENU", HotActionParameterKind.None),
-        new(33, "Emote", "", HotActionParameterKind.EmoteId),
-        new(34, "UtilitySubMenu", "QUICK_MENU_UTILITY_MENU", HotActionParameterKind.None),
-        new(35, "SummonSubMenu", "QUICK_MENU_SUMMON_MENU", HotActionParameterKind.None),
-        new(36, "SummonShipSubMenu", "QUICK_MENU_SUMMON_SHIPS_MENU", HotActionParameterKind.None),
-        new(37, "ChangeSecondaryWeaponMenu", "QUICK_MENU_SECONDARY_WEAP_MENU", HotActionParameterKind.None),
-        new(38, "ChangeSecondaryWeapon", "", HotActionParameterKind.WeaponMode),
-        new(39, "ChooseCreatureFoodMenu", "QUICK_MENU_CREATURE_FOOD_MENU", HotActionParameterKind.None),
-        new(40, "ChooseCreatureFood", "", HotActionParameterKind.CreatureFood),
-        new(41, "EmergencyWarp", "", HotActionParameterKind.None),
-        new(42, "SwapMultitool", "", HotActionParameterKind.Index),
-        new(43, "SwapMultitoolSubMenu", "QUICK_MENU_SWAP_WEAP_MENU", HotActionParameterKind.None),
-        new(44, "CreatureSubMenu", "UI_QUICK_MENU_CREATURE_MENU", HotActionParameterKind.None),
-        new(45, "SummonPet", "", HotActionParameterKind.Index),
-        new(46, "SummonPetSubMenu", "UI_QUICK_MENU_PET_PAGE", HotActionParameterKind.None),
-        new(47, "WarpToNexus", "UI_QUICK_MENU_NEXUS_RETURN", HotActionParameterKind.None),
-        new(48, "PetUI", "UI_QUICK_MENU_PET_UI", HotActionParameterKind.None),
-        new(49, "ByteBeatSubMenu", "QUICK_MENU_BB_MENU", HotActionParameterKind.None),
-        new(50, "ByteBeatPlay", "QUICK_MENU_BB_PLAY", HotActionParameterKind.None),
-        new(51, "ByteBeatStop", "QUICK_MENU_BB_STOP", HotActionParameterKind.None),
-        new(52, "ByteBeatLibrary", "QUICK_MENU_BB_LIBRARY", HotActionParameterKind.None),
-        new(53, "ReportBase", "CTRL_BTN_REPORT_BASE", HotActionParameterKind.None),
-        new(54, "CargoShield", "UI_SCAN_BLOCKER_LABEL", HotActionParameterKind.None),
-        new(55, "CallRocket", "UI_QUICK_MENU_CALL_ROCKET", HotActionParameterKind.None)
+        new(5, "CallRecoveryShip", "UI_BIGGS_RESCUE_OPT", HotActionParameterKind.None),
+        new(6, "CallSquadron", "UI_SUMMON_SQUADRON", HotActionParameterKind.None),
+        new(7, "SummonVehicleSubMenu", "", HotActionParameterKind.None),
+        new(8, "SummonBuggy", "UI_SUMMON_BUGGY", HotActionParameterKind.None),
+        new(9, "SummonBike", "UI_SUMMON_BIKE", HotActionParameterKind.None),
+        new(10, "SummonTruck", "UI_SUMMON_TRUCK", HotActionParameterKind.None),
+        new(11, "SummonWheeledBike", "UI_SUMMON_WHEELEDBIKE", HotActionParameterKind.None),
+        new(12, "SummonHovercraft", "UI_SUMMON_HOVERSHIP", HotActionParameterKind.None),
+        new(13, "SummonSubmarine", "UI_SUMMON_SUBMARINE", HotActionParameterKind.None),
+        new(14, "SummonMech", "UI_SUMMON_MECH", HotActionParameterKind.None),
+        new(15, "VehicleAIToggle", "", HotActionParameterKind.None),
+        new(16, "VehicleScan", "", HotActionParameterKind.None),
+        new(17, "VehicleScanSelect", "", HotActionParameterKind.None),
+        new(18, "VehicleRestartRace", "", HotActionParameterKind.None),
+        new(19, "Torch", "", HotActionParameterKind.None),
+        new(20, "GalaxyMap", "", HotActionParameterKind.None),
+        new(21, "PhotoMode", "QUICK_MENU_PHOTO_MODE", HotActionParameterKind.None),
+        new(22, "ChargeMenu", "", HotActionParameterKind.InventoryItem),
+        new(23, "Charge", "", HotActionParameterKind.InventoryItem),
+        new(24, "ChargeSubMenu", "QUICK_MENU_CHARGE_MENU", HotActionParameterKind.None),
+        new(25, "Repair", "", HotActionParameterKind.InventoryItem),
+        new(26, "BuildMenu", "", HotActionParameterKind.None),
+        new(27, "CommunicatorReceive", "", HotActionParameterKind.None),
+        new(28, "CommunicatorInitiate", "", HotActionParameterKind.None),
+        new(29, "ThirdPersonCharacter", "", HotActionParameterKind.None),
+        new(30, "ThirdPersonShip", "", HotActionParameterKind.None),
+        new(31, "ThirdPersonVehicle", "", HotActionParameterKind.None),
+        new(32, "EconomyScan", "TRIGGER_ECON_SCANNER", HotActionParameterKind.None),
+        new(33, "EmoteMenu", "QUICK_MENU_EMOTE_MENU", HotActionParameterKind.None),
+        new(34, "Emote", "", HotActionParameterKind.EmoteId),
+        new(35, "UtilitySubMenu", "QUICK_MENU_UTILITY_MENU", HotActionParameterKind.None),
+        new(36, "SummonSubMenu", "QUICK_MENU_SUMMON_MENU", HotActionParameterKind.None),
+        new(37, "SummonShipSubMenu", "QUICK_MENU_SUMMON_SHIPS_MENU", HotActionParameterKind.None),
+        new(38, "ChangeSecondaryWeaponMenu", "QUICK_MENU_SECONDARY_WEAP_MENU", HotActionParameterKind.None),
+        new(39, "ChangeSecondaryWeapon", "", HotActionParameterKind.WeaponMode),
+        new(40, "ChooseCreatureFoodMenu", "QUICK_MENU_CREATURE_FOOD_MENU", HotActionParameterKind.None),
+        new(41, "ChooseCreatureFood", "", HotActionParameterKind.CreatureFood),
+        new(42, "EmergencyWarp", "", HotActionParameterKind.None),
+        new(43, "SwapMultitool", "", HotActionParameterKind.Index),
+        new(44, "SwapMultitoolSubMenu", "QUICK_MENU_SWAP_WEAP_MENU", HotActionParameterKind.None),
+        new(45, "CreatureSubMenu", "UI_QUICK_MENU_CREATURE_MENU", HotActionParameterKind.None),
+        new(46, "SummonPet", "", HotActionParameterKind.Index),
+        new(47, "SummonPetSubMenu", "UI_QUICK_MENU_PET_PAGE", HotActionParameterKind.None),
+        new(48, "WarpToNexus", "UI_QUICK_MENU_NEXUS_RETURN", HotActionParameterKind.None),
+        new(49, "SeasonRecovery", "UI_EXPED_HINT_LABEL", HotActionParameterKind.None),
+        new(50, "PetUI", "UI_QUICK_MENU_PET_UI", HotActionParameterKind.None),
+        new(51, "ByteBeatSubMenu", "QUICK_MENU_BB_MENU", HotActionParameterKind.None),
+        new(52, "ByteBeatPlay", "QUICK_MENU_BB_PLAY", HotActionParameterKind.None),
+        new(53, "ByteBeatStop", "QUICK_MENU_BB_STOP", HotActionParameterKind.None),
+        new(54, "ByteBeatLibrary", "QUICK_MENU_BB_LIBRARY", HotActionParameterKind.None),
+        new(55, "ReportBase", "CTRL_BTN_REPORT_BASE", HotActionParameterKind.None),
+        new(56, "CargoShield", "UI_SCAN_BLOCKER_LABEL", HotActionParameterKind.None),
+        new(57, "CallRocket", "UI_QUICK_MENU_CALL_ROCKET", HotActionParameterKind.None),
+        new(58, "SummonSkiff", "UI_QUICK_MENU_SUMMON_SKIFF", HotActionParameterKind.None),
+        new(59, "SettlementOverview", "UI_QUICK_MENU_SETTLEMENT", HotActionParameterKind.None),
+        new(60, "CorvetteEject", "UI_BIGGS_QUICK_MENU_EJECT", HotActionParameterKind.None),
+        new(61, "CorvetteAutoPilotMenu", "UI_BIGGS_QUICK_MENU_AUTO_OPTS", HotActionParameterKind.None),
+        new(62, "CorvetteAutoPilot", "", HotActionParameterKind.None),
+        new(63, "ShipEject", "UI_QUICK_MENU_SHIP_EJECT", HotActionParameterKind.None)
     ];
 
     /// <summary>Finds the action metadata for an enum name, or null when unknown.</summary>
@@ -121,6 +129,14 @@ internal static class HotActionsLogic
         }
         return null;
     }
+
+    /// <summary>
+    /// Creates placeholder metadata for an action name that is not yet in the known table.
+    /// The UI uses this to preserve unknown save values instead of coercing them to None.
+    /// </summary>
+    /// <param name="name">The action enum name read from the save.</param>
+    internal static HotActionInfo CreateUnknownAction(string name) =>
+        new(-1, name, "", HotActionParameterKind.None);
 
     /// <summary>
     /// Returns the display name for an action: the game localisation value when a label key is

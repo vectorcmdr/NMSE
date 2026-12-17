@@ -222,13 +222,26 @@ internal sealed class HotkeysPanel : UserControl
         var localisation = ActiveLocalisation;
         combo.Items.Clear();
         int selectedIndex = 0;
+        bool found = false;
         for (int i = 0; i < HotActionsLogic.Actions.Count; i++)
         {
             var action = HotActionsLogic.Actions[i];
             combo.Items.Add(new ActionItem(action, HotActionsLogic.GetDisplayName(action, localisation)));
             if (string.Equals(action.Name, selectedName, StringComparison.Ordinal))
+            {
                 selectedIndex = i;
+                found = true;
+            }
         }
+
+        if (!found && !string.IsNullOrEmpty(selectedName))
+        {
+            var unknown = HotActionsLogic.CreateUnknownAction(selectedName);
+            string label = UiStrings.Get("common.unknown") + " (" + selectedName + ")";
+            combo.Items.Add(new ActionItem(unknown, label));
+            selectedIndex = combo.Items.Count - 1;
+        }
+
         combo.SelectedIndex = selectedIndex;
     }
 

@@ -12,14 +12,40 @@ public class HotActionsLogicTests
     [Fact]
     public void Actions_CoverAllUsableValues()
     {
-        Assert.Equal(56, HotActionsLogic.Actions.Count);
+        Assert.Equal(64, HotActionsLogic.Actions.Count);
         for (int i = 0; i < HotActionsLogic.Actions.Count; i++)
         {
             Assert.Equal(i, HotActionsLogic.Actions[i].Value);
             Assert.False(string.IsNullOrEmpty(HotActionsLogic.Actions[i].Name));
         }
         Assert.Equal("None", HotActionsLogic.Actions[0].Name);
-        Assert.Equal("CallRocket", HotActionsLogic.Actions[^1].Name);
+        Assert.Equal("ShipEject", HotActionsLogic.Actions[^1].Name);
+    }
+
+    [Fact]
+    public void Actions_IncludeNewerQuickMenuActions()
+    {
+        Assert.Equal("UI_BIGGS_RESCUE_OPT", HotActionsLogic.FindAction("CallRecoveryShip")!.LabelKey);
+        Assert.Equal("UI_EXPED_HINT_LABEL", HotActionsLogic.FindAction("SeasonRecovery")!.LabelKey);
+        Assert.Equal("UI_QUICK_MENU_SUMMON_SKIFF", HotActionsLogic.FindAction("SummonSkiff")!.LabelKey);
+        Assert.Equal("UI_QUICK_MENU_SETTLEMENT", HotActionsLogic.FindAction("SettlementOverview")!.LabelKey);
+        Assert.Equal("UI_BIGGS_QUICK_MENU_EJECT", HotActionsLogic.FindAction("CorvetteEject")!.LabelKey);
+        Assert.Equal("UI_BIGGS_QUICK_MENU_AUTO_OPTS", HotActionsLogic.FindAction("CorvetteAutoPilotMenu")!.LabelKey);
+        Assert.Equal("UI_QUICK_MENU_SHIP_EJECT", HotActionsLogic.FindAction("ShipEject")!.LabelKey);
+        Assert.Equal(HotActionParameterKind.None, HotActionsLogic.FindAction("CorvetteEject")!.ParameterKind);
+        Assert.Equal(HotActionParameterKind.None, HotActionsLogic.FindAction("ShipEject")!.ParameterKind);
+    }
+
+    [Fact]
+    public void CreateUnknownAction_PreservesName()
+    {
+        var unknown = HotActionsLogic.CreateUnknownAction("FutureAction");
+
+        Assert.Equal(-1, unknown.Value);
+        Assert.Equal("FutureAction", unknown.Name);
+        Assert.Equal("", unknown.LabelKey);
+        Assert.Equal(HotActionParameterKind.None, unknown.ParameterKind);
+        Assert.Null(HotActionsLogic.FindAction("FutureAction"));
     }
 
     [Fact]
